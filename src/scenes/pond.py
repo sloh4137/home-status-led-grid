@@ -14,6 +14,7 @@ from behaviors.lifecycle import Pond
 from _imageload import load_image
 from graphics.graphics_helpers import dim_palette, make_canvas
 from scenes.effects import ZapEffect, zap_rate
+from scenes.lily_pads import LilyPads
 from scenes.visitors import Visitors, visitors_from, watts
 
 import bitmaptools
@@ -109,7 +110,8 @@ def create_scene(width=64, height=64, store=None, config=None):
     few seconds. The washer's and printer's plug power call in visitors
     (scenes/visitors.py: the washer brings the electric eel, the printer a
     lily pad with a 3D printer on it) and the house's total power sets how
-    often electricity zaps between the boids (scenes/effects.py).
+    often electricity zaps between the boids (scenes/effects.py). Still lily
+    pads come and go round the edges, an hour each (scenes/lily_pads.py).
 
     The fish come from the store's ``pond`` section (behaviors/lifecycle.py),
     or a fresh pond without one; the store then saves the pond with the rest
@@ -188,6 +190,8 @@ def create_scene(width=64, height=64, store=None, config=None):
     visitors = Visitors(visitors_from(settings, pond_colors), canvas, width, height)
     zap_lo, zap_hi = zap_min_watts(settings), zap_max_watts(settings)
     zaps = ZapEffect(canvas, boid_flocks, width, height)
+    # Still lily pads that come and go round the edges, over the fish
+    lily_pads = LilyPads(canvas, width, height, pond.time_scale)
     # Total power W last seen, to skip unchanged reads
     last_power = [None]
 
@@ -223,6 +227,8 @@ def create_scene(width=64, height=64, store=None, config=None):
             flock.update(motion_dt)
         # Real time: power use doesn't slow with the CO2
         zaps.update(dt)
+        # The fish and boids swim under the pads; real time, like the lifecycle
+        lily_pads.update(dt)
         # Over everything, the lily pad on top: timers ran above on dt, the
         # swimming on motion_dt
         visitors.update(motion_dt)
@@ -232,5 +238,6 @@ def create_scene(width=64, height=64, store=None, config=None):
         delays keep their real-time clocks; nothing moves or draws."""
         pond.tick_clock(dt)
         visitors.tick_timers(dt)
+        lily_pads.tick(dt)
 
     return group, update, set_sensors, background

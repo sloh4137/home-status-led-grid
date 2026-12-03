@@ -47,7 +47,7 @@ press while woken that way restarts the timer.
 """
 
 from home.readout import sensor_lines, status_message
-from persist.document import settings_from
+from persist.document import SENSOR_MODES, settings_from
 from ui.buttons import NoButtons
 from ui.menu import Menu
 from ui.text_panel import TextPanel, panel_height
@@ -100,12 +100,13 @@ class App:
         self.sensor_panel = TextPanel(
             self.group, width, height - panel_height(SENSOR_LINES), SENSOR_LINES
         )
+        # "all", "co2" or "off" (persist.document.SENSOR_MODES)
+        self.sensor_mode = saved["sensors"]
+        self.sensor_panel.hidden = self.sensor_mode == "off"
         self.set_sensors(sensors, now)
 
         self.rotation = 0
         self._apply_rotation(saved["rotation"])
-        self.sensors_on = saved["sensors_on"]
-        self.sensor_panel.hidden = not self.sensors_on
 
         items = [
             (lambda: "ROTATE 90", self._rotate),
@@ -123,7 +124,7 @@ class App:
     # ------------------------------------------------------------ settings
     def settings(self):
         """The ``settings`` section of the saved document."""
-        return {"rotation": self.rotation, "sensors_on": self.sensors_on}
+        return {"rotation": self.rotation, "sensors": self.sensor_mode}
 
     def _changed(self):
         if self.store:
@@ -140,12 +141,21 @@ class App:
         self._changed()
 
     def _sensors_label(self):
-        return "SENSORS ON" if self.sensors_on else "SENSORS OFF"
+        return "SENSORS " + self.sensor_mode.upper()
 
     def _toggle_sensors(self):
-        self.sensors_on = not self.sensors_on
-        self.sensor_panel.hidden = not self.sensors_on
+        """Cycle ALL -> CO2 -> OFF -> ALL."""
+        i = SENSOR_MODES.index(self.sensor_mode)
+        self.sensor_mode = SENSOR_MODES[(i + 1) % len(SENSOR_MODES)]
+        self.sensor_panel.hidden = self.sensor_mode == "off"
+        self._show_readout(self._message)
         self._changed()
+
+    def _show_readout(self, message):
+        # set_lines skips the redraw when the text comes out the same
+        self.sensor_panel.set_lines(
+            sensor_lines(self.sensors.values, message, self.sensor_mode == "co2")
+        )
 
     def _hide_menu(self):
         self.menu.hide()
@@ -175,7 +185,7 @@ class App:
         self.sensors = sensors
         self._started = now
         self._message = status_message(sensors, now, now)
-        self.sensor_panel.set_lines(sensor_lines(sensors.values, self._message))
+        self._show_readout(self._message)
         if self._scene_sensors:
             self._scene_sensors(sensors.values)
         self._read_helper(self._message)
@@ -222,7 +232,7 @@ class App:
                 self._scene_sensors(sensors.values)
             sensors.changed = False
             self._message = message
-            self.sensor_panel.set_lines(sensor_lines(sensors.values, message))
+            self._show_readout(message)
             self._read_helper(message)
         self._update_awake(now)
         if self.awake:

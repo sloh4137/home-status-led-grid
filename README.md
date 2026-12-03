@@ -102,11 +102,11 @@ reboots the board and code can't see it.
 | Item | Effect |
 |---|---|
 | `ROTATE 90` | Turns the display 90° clockwise (0 → 90 → 180 → 270 → 0) |
-| `SENSORS ON/OFF` | Shows or hides the readout (values keep updating while hidden) |
+| `SENSORS ALL/CO2/OFF` | Cycles the readout: all lines → just CO2 → hidden → all (values keep updating while hidden) |
 | `DUMP STATE` | Prints the saved state on the serial console (see below) |
 | `HIDE MENU` | Closes the menu |
 
-The rotation, `SENSORS ON/OFF` and the pond (see below) are saved and come
+The rotation, the `SENSORS` mode and the pond (see below) are saved and come
 back after a reboot: on the
 board in `microcontroller.nvm`, in the simulator in `state.json` at the repo root
 (`run.py --state PATH` for another file). A save happens at most once per

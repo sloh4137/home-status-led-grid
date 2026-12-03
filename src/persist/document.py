@@ -2,7 +2,7 @@
 
     {
       "v": 1,
-      "settings": {"rotation": 90, "sensors_on": true},
+      "settings": {"rotation": 90, "sensors": "co2"},
       "pond": {"next_id": 7, "fish": [{"id": 3, "species": "koi", ...}]}
     }
 
@@ -29,13 +29,15 @@ SECTIONS = ("settings", "pond")
 # would list each fish's keys in hash order.
 KEY_ORDER = (
     "v", "settings", "pond",
-    "rotation", "sensors_on",
+    "rotation", "sensors",
     "next_id", "fish",
     "id", "species", "variety", "seed", "max_size", "age_hours", "offspring",
 )
 
 ROTATIONS = (0, 90, 180, 270)
-DEFAULT_SETTINGS = {"rotation": 0, "sensors_on": True}
+# The readout: every line, just CO2, or hidden (the SENSORS menu item cycles)
+SENSOR_MODES = ("all", "co2", "off")
+DEFAULT_SETTINGS = {"rotation": 0, "sensors": "all"}
 
 
 def _drop(section, key, value, reason):
@@ -77,11 +79,18 @@ def settings_from(doc):
                 settings[key] = value
             else:
                 _drop("settings", key, value, "must be 0, 90, 180 or 270")
-        elif key == "sensors_on":
-            if isinstance(value, bool):
+        elif key == "sensors":
+            if value in SENSOR_MODES:
                 settings[key] = value
             else:
+                _drop("settings", key, value, 'must be "all", "co2" or "off"')
+        elif key == "sensors_on":
+            # Older saves: a plain on/off. A "sensors" key in the same
+            # section wins, whichever order the keys come in.
+            if not isinstance(value, bool):
                 _drop("settings", key, value, "must be true or false")
+            elif "sensors" not in saved:
+                settings["sensors"] = "all" if value else "off"
         else:
             _drop("settings", key, value, "unknown key")
     return settings

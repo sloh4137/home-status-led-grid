@@ -47,8 +47,8 @@
 #                     Unavailable, unset, no WiFi or HA OFFLINE keep it awake.
 #
 # Buttons: UP / DOWN open the menu, a tap moves the highlight and holding
-# either for ~0.6 s selects. Items: ROTATE 90, SENSORS ON/OFF, DUMP STATE,
-# HIDE MENU. The rotation, SENSORS ON/OFF and the pond's fish (their
+# either for ~0.6 s selects. Items: ROTATE 90, SENSORS ALL/CO2/OFF, DUMP STATE,
+# HIDE MENU. The rotation, the SENSORS mode and the pond's fish (their
 # genomes: species, variety, spot seed, size, age) are saved to
 # microcontroller.nvm at most once per PERSIST_SECONDS, so a change made just
 # before a power loss is lost.
@@ -88,7 +88,7 @@ WIDTH, HEIGHT = 64, 64
 FPS = 30
 SLEEP_HZ = 10  # ticks per second while the display sleeps
 SLEEP_STATS_S = 30  # seconds between sleep printouts with DEBUG
-DEBUG = True  # time physics, render, net and refresh; print them to the serial console
+DEBUG = False  # time physics, render, net and refresh; print them to the serial console
 STATS_EVERY = 30  # frames between timing printouts on the serial console
 IMPORT_PATH = "/state.json"  # CIRCUITPY/state.json, imported once at startup
 
@@ -276,8 +276,11 @@ def timed_frame(dt, now):
                 net_total / frames / 1e6,
                 net_max / 1e6,
                 refresh_total / frames / 1e6,
-                "never" if sensors.last_ok is None
-                else "%.0fs ago" % (time.monotonic() - sensors.last_ok),
+                (
+                    "never"
+                    if sensors.last_ok is None
+                    else "%.0fs ago" % (time.monotonic() - sensors.last_ok)
+                ),
             )
         )
         frames = 0
@@ -308,8 +311,11 @@ def sleep_tick(dt, now):
             % (
                 sleep_ticks / (now - sleep_stats_start),
                 sleep_tick_total / sleep_ticks / 1e6,
-                "never" if sensors.last_ok is None
-                else "%.0fs ago" % (time.monotonic() - sensors.last_ok),
+                (
+                    "never"
+                    if sensors.last_ok is None
+                    else "%.0fs ago" % (time.monotonic() - sensors.last_ok)
+                ),
             )
         )
         sleep_ticks = 0

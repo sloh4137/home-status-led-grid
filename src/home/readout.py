@@ -44,11 +44,15 @@ def status_message(sensors, now, started):
     return OFFLINE if is_offline(sensors, now, started) else None
 
 
-def sensor_lines(values, message=None):
+def sensor_lines(values, message=None, co2_only=False):
     """Panel lines, top to bottom. A message (HA OFFLINE, NO WIFI, ...) shows
-    alone on the bottom line rather than stale values."""
+    alone on the bottom line rather than stale values. co2_only shows just
+    the CO2 line, on the bottom line."""
     if message:
         return ["", "", message]
+    if co2_only:
+        key, label, fmt = LINES[0]
+        return ["", "", label + " " + format_value(values.get(key), fmt)]
     return [
         label + " " + format_value(values.get(key), fmt)
         for key, label, fmt in LINES
