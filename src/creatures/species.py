@@ -204,7 +204,7 @@ STURGEON = Species(
     size_min=50,
     size_cap=130,
     offspring_odds=(("sturgeon", 95), ("koi", 5)),
-    max_count=2,
+    max_count=1,
 )
 
 # A small head, the shell over the middle joint and a stub of a tail, with
